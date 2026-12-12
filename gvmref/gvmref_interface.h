@@ -101,6 +101,12 @@ void gvmref_step(uint32_t software_wg_id, uint32_t software_warp_id, gvmref_step
 // 为 0 时，本次 step 未产生可消费的指令结果，pc 只表示当前 next PC，insn/insn_result 不可用于比较。
 // 并且，如果该指令是 1.会写回标量寄存器的指令 或者 2.会写回向量寄存器的指令
 // 则将该指令的执行结果返回
+// Read the write log immediately after a successful gvmref_step on this warp.
+// Returns the number of writes. Outputs are valid only for a single write.
+// RV32 addresses and store values are normalized to their low 32 bits.
+// -1 means unavailable. This does not change the gvmref_step ABI.
+int gvmref_get_last_store(uint32_t software_wg_id, uint32_t software_warp_id,
+                          uint32_t* address, uint32_t* bytes, uint32_t* data);
 void gvmref_get_xreg(gvmref_xreg_t* ret, uint32_t wg_id, uint32_t warp_id);
 // 获取 spike 的所有 warp 的标量寄存器堆
 

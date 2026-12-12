@@ -32,6 +32,8 @@ public:
   int step(uint32_t warp_id);
   friend void gvmref_get_xreg(gvmref_xreg_t* ret, uint32_t wg_id, uint32_t warp_id); // 获取本 workgroup 的所有寄存器状态
   friend void gvmref_step(uint32_t software_wg_id, uint32_t software_warp_id, gvmref_step_return_info_t* ret);
+  friend int gvmref_get_last_store(uint32_t software_wg_id, uint32_t software_warp_id,
+                                  uint32_t* address, uint32_t* bytes, uint32_t* data);
   int done() { return sim->done(); } // 本 workgroup 已运行到结尾
   void init_sim(
     gvmref_meta_data* knl_data,

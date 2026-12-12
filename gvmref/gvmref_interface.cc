@@ -153,6 +153,27 @@ void gvmref_step(uint32_t software_wg_id, uint32_t software_warp_id, gvmref_step
   return;
 }
 
+int gvmref_get_last_store(uint32_t software_wg_id, uint32_t software_warp_id,
+                          uint32_t* address, uint32_t* bytes, uint32_t* data) {
+#ifdef RISCV_ENABLE_COMMITLOG
+  if (!address || !bytes || !data) return -1;
+  auto& workgroup = get_workgroup_or_die(software_wg_id);
+  if (software_warp_id >= workgroup.proc.size()) return -1;
+  auto* proc = workgroup.proc[software_warp_id];
+  if (!proc->gvmref_step_ret.insn_executed) return -1;
+  const auto& writes = proc->get_state()->log_mem_write;
+  if (writes.size() == 1) {
+    const auto& write = writes.front();
+    *address = static_cast<uint32_t>(std::get<0>(write));
+    *bytes = std::get<2>(write);
+    *data = static_cast<uint32_t>(std::get<1>(write));
+  }
+  return static_cast<int>(writes.size());
+#else
+  return -1;
+#endif
+}
+
 void gvmref_get_xreg(gvmref_xreg_t* ret, uint32_t wg_id, uint32_t warp_id) {
   gvmref_xreg_t result;
   std::array<uint64_t, 256> warp_xpr;
